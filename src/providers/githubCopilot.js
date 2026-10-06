@@ -15,17 +15,19 @@ function nextMonthLabel(now) {
 
 function formatCopilotUsage(creditReport, monthlyCredits, now = new Date()) {
   const credits = (creditReport.usageItems || []).reduce((total, item) => total + number(item.grossQuantity), 0);
-  const total = Number.isFinite(monthlyCredits) && monthlyCredits > 0 ? formatNumber(monthlyCredits) : '?';
-  const text = `Copilot: ${formatNumber(credits)}/${total} cr`;
-  const reset = nextMonthLabel(now);
-  const detail = [
-    'Créditos mensais do GitHub Copilot',
-    `Créditos de IA consumidos: ${formatNumber(credits)}`,
-    `Franquia configurada: ${total} créditos`,
-    `Próximo ciclo: ${reset}`,
-    'O total é configurado no AI Usage; a API de consumo não informa a franquia do plano.'
-  ].join('\n');
-  return { text, tooltip: detail };
+  const allowance = Number.isFinite(monthlyCredits) && monthlyCredits > 0 ? monthlyCredits : null;
+  const percent = allowance ? credits / allowance * 100 : null;
+  const used = formatNumber(credits);
+  const total = allowance ? formatNumber(allowance) : null;
+  const blocks = [{ kind: 'title', text: 'GitHub Copilot' }];
+  if (percent !== null) blocks.push({ kind: 'bar', label: `${used} / ${total}`, percent });
+  else blocks.push({ kind: 'text', text: `${used} créditos` });
+  blocks.push({ kind: 'text', text: `Próximo ciclo: ${nextMonthLabel(now)}` });
+  return {
+    headline: total ? `${used}/${total}` : `${used} cr`,
+    levelPercent: percent ?? 0,
+    blocks
+  };
 }
 
 class GitHubCopilotSource {
@@ -39,11 +41,20 @@ class GitHubCopilotSource {
     this.secretKey = 'aiUsage.githubCopilotToken';
   }
 
+  async accessToken() {
+    const stored = await this.secrets.get(this.secretKey);
+    if (stored && String(stored).trim()) return String(stored).trim();
+    if (!this.vscode.authentication?.getSession) return null;
+    try {
+      const session = await this.vscode.authentication.getSession('github', ['read:user'], { silent: true });
+      return session?.accessToken || null;
+    } catch {
+      return null;
+    }
+  }
+
   async isAvailable() {
-    return Boolean(
-      this.vscode.extensions.getExtension('github.copilot-chat') &&
-      await this.secrets.get(this.secretKey)
-    );
+    return Boolean(this.vscode.extensions.getExtension('github.copilot-chat') && await this.accessToken());
   }
 
   async request(url, token) {
@@ -54,15 +65,13 @@ class GitHubCopilotSource {
         'X-GitHub-Api-Version': GITHUB_API_VERSION
       }
     });
-    if (!response.ok) {
-      throw new Error(`GitHub respondeu ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`GitHub respondeu ${response.status}`);
     return response.json();
   }
 
   async readUsage() {
-    const token = await this.secrets.get(this.secretKey);
-    if (!token) throw new Error('Configure um token GitHub com a permissão Plan: Read.');
+    const token = await this.accessToken();
+    if (!token) throw new Error('Nenhuma sessão do GitHub encontrada para ler o Copilot.');
 
     const now = this.now();
     const account = await this.request('https://api.github.com/user', token);

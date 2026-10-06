@@ -1,4 +1,3 @@
-// Claude Code sends this documented statusLine input on stdin. Store only quota fields.
 const fs = require('node:fs');
 
 const outputPath = process.argv[2];
@@ -32,7 +31,6 @@ process.stdin.on('end', () => {
       }
     }
   } catch {
-    // Keep Claude Code's status line working if quota data is unavailable.
   }
   process.stdout.write(statusText);
 });

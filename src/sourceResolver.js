@@ -10,7 +10,7 @@ async function resolveSource(sources, preference = 'auto') {
       try {
         if (await source.isActiveChat()) return source;
       } catch {
-        // One unavailable detector must not hide the other sources.
+        continue;
       }
     }
   }

@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { AppServerClient } = require('../appServerClient');
-const { formatUsage } = require('../usage');
+const { codexUsageView } = require('../usage');
 
 class CodexSource {
   constructor(vscode, onChanged) {
@@ -13,14 +13,10 @@ class CodexSource {
   }
 
   isAvailable() {
-    const configured = this.vscode.workspace.getConfiguration('aiUsage').get('codexPath', '').trim();
-    return Boolean(configured || this.vscode.extensions.getExtension('openai.chatgpt'));
+    return Boolean(this.vscode.extensions.getExtension('openai.chatgpt'));
   }
 
   executable() {
-    const configured = this.vscode.workspace.getConfiguration('aiUsage').get('codexPath', '').trim();
-    if (configured) return configured;
-
     const extension = this.vscode.extensions.getExtension('openai.chatgpt');
     const platform = { win32: 'windows', linux: 'linux', darwin: 'macos' }[process.platform];
     const arch = { x64: 'x86_64', arm64: 'aarch64' }[process.arch];
@@ -32,9 +28,6 @@ class CodexSource {
     return 'codex';
   }
 
-  // Codex has no documented public signal for which chat is focused.
-  // A source can add isActiveChat() when it has a supported integration.
-
   async readUsage() {
     if (!this.client) {
       const client = new AppServerClient(this.executable());
@@ -44,8 +37,7 @@ class CodexSource {
         if (this.client === client) this.client = null;
       });
     }
-    const result = await this.client.readRateLimits();
-    return formatUsage(result);
+    return codexUsageView(await this.client.readRateLimits());
   }
 
   reset() {

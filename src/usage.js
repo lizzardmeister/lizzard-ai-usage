@@ -1,11 +1,8 @@
+const { labeledQuotas } = require('./usageView');
+
 function usedPercent(window) {
   if (!window || !Number.isFinite(window.usedPercent)) return null;
   return Math.max(0, Math.min(100, window.usedPercent));
-}
-
-function formatPercent(value) {
-  if (Number.isInteger(value)) return String(value);
-  return String(Math.round(value * 100) / 100);
 }
 
 function durationLabel(minutes) {
@@ -36,24 +33,33 @@ function windowsFor(result) {
   return [bucket.primary, bucket.secondary].filter((window) => usedPercent(window) !== null);
 }
 
-function formatUsage(result, locale = 'pt-BR', now = Date.now()) {
+function codexUsageView(result, locale, now = Date.now()) {
   const windows = windowsFor(result);
   if (!windows.length) {
-    return { text: 'Codex: sem dados', tooltip: 'O Codex não retornou limites de uso. Use “AI Usage: Refresh” para atualizar.' };
+    return {
+      headline: 'sem dados',
+      levelPercent: 0,
+      blocks: [
+        { kind: 'title', text: 'Codex' },
+        { kind: 'text', text: 'O Codex não retornou limites de uso.' }
+      ]
+    };
   }
 
-  const parts = windows.map((window) => `${formatPercent(usedPercent(window))}/100% (${remainingDurationLabel(window, now)})`);
-  const details = windows.map((window) => {
-    const reset = Number.isFinite(window.resetsAt)
-      ? new Date(window.resetsAt * 1000).toLocaleString(locale)
+  const quotas = windows.map((window) => ({
+    name: durationLabel(window.windowDurationMins),
+    percent: usedPercent(window),
+    resetsAt: window.resetsAt,
+    windowDurationMins: window.windowDurationMins
+  }));
+  const footer = quotas.map((quota) => {
+    const remain = remainingDurationLabel(quota, now);
+    const when = Number.isFinite(quota.resetsAt)
+      ? new Date(quota.resetsAt * 1000).toLocaleString(locale)
       : 'desconhecido';
-    return `${durationLabel(window.windowDurationMins)}: ${formatPercent(usedPercent(window))}/100% usado; restam ${remainingDurationLabel(window, now)}; renova em ${reset}`;
-  });
-
-  return {
-    text: `Codex: ${parts.join(' · ')}`,
-    tooltip: `Limites de uso do Codex\n${details.join('\n')}`
-  };
+    return `${quota.name}: resta ${remain}; renova em ${when}`;
+  }).join('\n');
+  return labeledQuotas({ title: 'Codex', quotas, footer });
 }
 
-module.exports = { formatUsage, usedPercent, durationLabel, remainingDurationLabel };
+module.exports = { codexUsageView, usedPercent, durationLabel, remainingDurationLabel };

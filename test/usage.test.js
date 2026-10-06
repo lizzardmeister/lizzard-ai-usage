@@ -1,8 +1,8 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { formatUsage } = require('../src/usage');
+const { codexUsageView } = require('../src/usage');
 
-test('shows used percentages for the Codex quota windows', () => {
+test('shows Codex windows like the usage meter', () => {
   const now = Date.UTC(2026, 0, 1, 12, 0, 0);
   const result = {
     rateLimitsByLimitId: {
@@ -12,20 +12,17 @@ test('shows used percentages for the Codex quota windows', () => {
       }
     }
   };
-  const formatted = formatUsage(result, 'pt-BR', now);
-  assert.equal(formatted.text, 'Codex: 38.47/100% (3h29min) · 10.45/100% (2d)');
-  assert.match(formatted.tooltip, /38.47\/100% usado/);
-  assert.match(formatted.tooltip, /10.45\/100% usado/);
-  assert.match(formatted.tooltip, /restam 3h29min/);
-  assert.match(formatted.tooltip, /restam 2d/);
+  const formatted = codexUsageView(result, 'pt-BR', now);
+  assert.equal(formatted.headline, '5h 38% · 1sem 10%');
+  assert.equal(formatted.levelPercent, 38.47);
+  assert.deepEqual(formatted.blocks.filter((block) => block.kind === 'bar').map((block) => block.label), ['5h 38%', '1sem 10%']);
+  assert.match(formatted.blocks.at(-1).text, /resta 3h29min/);
+  assert.match(formatted.blocks.at(-1).text, /resta 2d/);
 });
 
 test('falls back to the single bucket and handles missing data', () => {
-  assert.equal(formatUsage({ rateLimits: { primary: { usedPercent: 101, windowDurationMins: 15 } } }).text,
-    'Codex: 100/100% (15min)');
-  assert.equal(formatUsage({ rateLimits: { primary: { usedPercent: 25, windowDurationMins: 15 } } }).text,
-    'Codex: 25/100% (15min)');
-  assert.equal(formatUsage({ rateLimits: { primary: { usedPercent: 38.4, windowDurationMins: 15 } } }).text,
-    'Codex: 38.4/100% (15min)');
-  assert.equal(formatUsage({}).text, 'Codex: sem dados');
+  assert.equal(codexUsageView({ rateLimits: { primary: { usedPercent: 101, windowDurationMins: 15 } } }).headline, '15min 100%');
+  assert.equal(codexUsageView({ rateLimits: { primary: { usedPercent: 25, windowDurationMins: 15 } } }).headline, '15min 25%');
+  assert.equal(codexUsageView({ rateLimits: { primary: { usedPercent: 38.4, windowDurationMins: 15 } } }).headline, '15min 38%');
+  assert.equal(codexUsageView({}).headline, 'sem dados');
 });

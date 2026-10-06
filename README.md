@@ -1,13 +1,12 @@
 # lizzard AI Usage
 
-Consulte o uso das suas ferramentas de IA direto na barra de status do VS Code. O indicador mostra o percentual usado e o tempo até a renovação dos limites. A atualização automática ocorre a cada 10 minutos.
+Mostra o uso da LLM na barra de status do VS Code ou do Cursor. O indicador é o mesmo para todas: ícone de pulso, percentuais lado a lado e, no hover, barras de progresso. A leitura se repete a cada 10 minutos. Clique nos dados para atualizar na hora.
 
-Clique nos dados para atualizar na hora. Use a engrenagem para escolher uma fonte e ajustar as configurações. Se nenhuma fonte estiver selecionada, clique em **selecione fonte**.
+A engrenagem só troca a LLM medida. No Cursor, a fonte Cursor entra sozinha. Se houver mais de uma disponível e nenhuma estiver selecionada, a barra pede para escolher.
 
-## Fontes disponíveis
+## Fontes
 
-- **Codex** — uso percentual nas janelas de 5 horas e semanal. Requer a extensão oficial do Codex autenticada ou um caminho configurado para o Codex CLI.
-- **Claude Code** — uso percentual nas janelas de 5 horas e 7 dias. Configure pelo menu da engrenagem; os dados aparecem depois que o Claude Code enviar os limites de uso.
-- **GitHub Copilot** — créditos de IA consumidos em relação à franquia mensal, por exemplo `1234/3200 cr`. Configure um token do GitHub com permissão de leitura do plano e informe sua franquia mensal.
-
-Passe o mouse sobre os dados para ver detalhes dos limites e da próxima renovação. O token do Copilot é guardado no armazenamento seguro do VS Code.
+- **Cursor** — `Grok 12.0% · API 6.0%`, com Total, Auto + Composer, API, On-Demand e o período. A sessão local do Cursor é lida nesta máquina. O fundo muda em 80% e 95%.
+- **Codex** — janelas de 5 horas e semanal, no mesmo formato, por exemplo `5h 38% · 1sem 10%`. Usa o Codex CLI da extensão oficial.
+- **Claude Code** — janelas de 5 horas e 7 dias, no mesmo formato. Ao escolher essa fonte, a extensão passa a receber os limites do Claude Code. Se já existir outra statusLine, ela não é alterada.
+- **GitHub Copilot** — créditos no formato `1234/3200`, com barra. Usa a sessão do GitHub no editor, ou um token já guardado. A franquia mensal fica em `aiUsage.copilotMonthlyCredits`, porque a API de consumo não informa o limite do plano.
