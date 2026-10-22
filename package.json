@@ -3,7 +3,7 @@
   "displayName": "lizzard AI Usage",
   "description": "Track Cursor, Codex, Claude Code, and GitHub Copilot usage in the status bar.",
   "icon": "images/icon.png",
-  "version": "0.4.0",
+  "version": "0.4.2",
   "publisher": "lizzardmeister",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
@@ -48,7 +48,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/appServerClient.js && node --check src/usageView.js && node --check src/usage.js && node --check src/usageMonitor.js && node --check src/sourceResolver.js && node --check src/providers/codex.js && node --check src/providers/claudeCode.js && node --check src/providers/claudeStatuslineCapture.js && node --check src/providers/githubCopilot.js && node --check src/providers/cursorAuth.js && node --check src/providers/cursorUsage.js && node --check src/providers/cursor.js && node --check src/extension.js && node --check scripts/package.js && node --test",
+    "check": "node --check src/appServerClient.js && node --check src/usageView.js && node --check src/usage.js && node --check src/usageMonitor.js && node --check src/sourceResolver.js && node --check src/providers/codex.js && node --check src/providers/claudeAuth.js && node --check src/providers/claudeUsage.js && node --check src/providers/claudeCode.js && node --check src/providers/githubCopilot.js && node --check src/providers/cursorAuth.js && node --check src/providers/cursorUsage.js && node --check src/providers/cursor.js && node --check src/extension.js && node --check scripts/package.js && node --test",
     "package": "node scripts/package.js"
   },
   "devDependencies": {

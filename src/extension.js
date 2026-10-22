@@ -12,7 +12,7 @@ function activate(context) {
     new CursorSource(vscode, context.secrets),
     new CodexSource(vscode, () => monitor?.refresh()),
     new GitHubCopilotSource(vscode, context.secrets),
-    new ClaudeCodeSource(vscode, context.globalStorageUri)
+    new ClaudeCodeSource(vscode)
   ];
   monitor = new UsageMonitor(vscode, context, sources);
   monitor.start();

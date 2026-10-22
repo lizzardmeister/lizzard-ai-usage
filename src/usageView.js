@@ -111,7 +111,7 @@ function renderMeterMarkdown(view, updatedAt, locale) {
       lines.push(renderMetricRow(block.label, block.percent));
       lines.push('');
     } else if (block.kind === 'text') {
-      lines.push(escapeHtml(block.text));
+      lines.push(String(block.text).split('\n').map(escapeHtml).join('<br>'));
       lines.push('');
     }
   }
